@@ -39,6 +39,9 @@ export class Part {
   @Column()
   brand: string;
 
+  @Column({ type: 'int', nullable: true })
+  sortOrder?: number | null;
+
   @ManyToMany(() => Category, (category) => category.parts)
   @JoinTable()
   categories: Category[];

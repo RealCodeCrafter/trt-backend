@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsArray } from 'class-validator';
+import { IsString, IsOptional, IsArray, IsInt, Min } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class UpdatePartDto {
@@ -103,6 +103,16 @@ export class UpdatePartDto {
   @IsString()
   @IsOptional()
   brand?: string;
+
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '') return undefined;
+    const parsed = typeof value === 'number' ? value : parseInt(value, 10);
+    return Number.isNaN(parsed) ? value : parsed;
+  })
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  sortOrder?: number;
 
   @Transform(({ value }) => {
     if (!value) return [];

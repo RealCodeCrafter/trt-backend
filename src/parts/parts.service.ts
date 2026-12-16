@@ -110,6 +110,7 @@ export class PartsService {
 
     const part = this.partsRepository.create({
       ...createPartDto,
+      sortOrder: createPartDto.sortOrder ?? null,
       images,
       categories,
     });
@@ -127,6 +128,7 @@ export class PartsService {
       years: savedPart.years,
       trtCode: savedPart.trtCode,
       brand: savedPart.brand,
+      sortOrder: savedPart.sortOrder,
       categories: [...(savedPart.categories || [])].sort((a, b) => a.id - b.id).map(category => ({
         id: category.id,
         translations: category.translations,
@@ -138,7 +140,7 @@ export class PartsService {
   async findAll() {
     const parts = await this.partsRepository.find({
       relations: ['categories'],
-      order: { id: 'ASC' },
+      order: { sortOrder: { direction: 'ASC', nulls: 'LAST' }, id: 'ASC' },
     });
 
     if (!parts.length) {
@@ -156,6 +158,7 @@ export class PartsService {
       years: part.years,
       trtCode: part.trtCode,
       brand: part.brand,
+      sortOrder: part.sortOrder,
       categories: [...(part.categories || [])].sort((a, b) => a.id - b.id).map(category => ({
         id: category.id,
         translations: category.translations,
@@ -180,6 +183,7 @@ export class PartsService {
       years: part.years,
       trtCode: part.trtCode,
       brand: part.brand,
+      sortOrder: part.sortOrder,
       categories: [...(part.categories || [])].sort((a, b) => a.id - b.id).map(category => ({
         id: category.id,
         translations: category.translations,
@@ -235,6 +239,9 @@ export class PartsService {
     part.years = updatePartDto.years || part.years;
     part.trtCode = updatePartDto.trtCode || part.trtCode;
     part.brand = updatePartDto.brand || part.brand;
+    if (updatePartDto.sortOrder !== undefined) {
+      part.sortOrder = updatePartDto.sortOrder;
+    }
 
     if (updatePartDto.categories && updatePartDto.categories.length > 0) {
       part.categories = await this.categoriesRepository.findBy({ id: In(updatePartDto.categories) });
@@ -252,6 +259,7 @@ export class PartsService {
       years: updatedPart.years,
       trtCode: updatedPart.trtCode,
       brand: updatedPart.brand,
+      sortOrder: updatedPart.sortOrder,
       categories: [...(updatedPart.categories || [])].sort((a, b) => a.id - b.id).map(category => ({
         id: category.id,
         translations: category.translations,
@@ -309,6 +317,7 @@ export class PartsService {
       years: updatedPart.years,
       trtCode: updatedPart.trtCode,
       brand: updatedPart.brand,
+      sortOrder: updatedPart.sortOrder,
       categories: [...(updatedPart.categories || [])].sort((a, b) => a.id - b.id).map(category => ({
         id: category.id,
         translations: category.translations,
@@ -348,7 +357,9 @@ export class PartsService {
         translations: category.translations,
         images: category.images,
       },
-      parts: [...(category.parts || [])].sort((a, b) => a.id - b.id).map(part => ({
+      parts: [...(category.parts || [])]
+        .sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
+        .map(part => ({
         id: part.id,
         sku: part.sku,
         translations: part.translations,
@@ -359,6 +370,7 @@ export class PartsService {
         years: part.years,
         trtCode: part.trtCode,
         brand: part.brand,
+        sortOrder: part.sortOrder,
       })),
     };
   }
@@ -409,7 +421,7 @@ export class PartsService {
     const queryBuilder = this.partsRepository
       .createQueryBuilder('part')
       .leftJoinAndSelect('part.categories', 'category');
-    queryBuilder.orderBy('part.id', 'ASC');
+    queryBuilder.orderBy('part.sortOrder', 'ASC', 'NULLS LAST').addOrderBy('part.id', 'ASC');
 
     if (oem) {
       const normalizedOem = this.normalizeParam(oem);
@@ -454,6 +466,7 @@ export class PartsService {
       years: part.years,
       trtCode: part.trtCode,
       brand: part.brand,
+      sortOrder: part.sortOrder,
       categories: [...(part.categories || [])].sort((a, b) => a.id - b.id).map(category => ({
         id: category.id,
         translations: category.translations,
@@ -515,7 +528,8 @@ export class PartsService {
         }),
       )
       .setParameter('term', term)
-      .orderBy('part.id', 'ASC')
+      .orderBy('part.sortOrder', 'ASC', 'NULLS LAST')
+      .addOrderBy('part.id', 'ASC')
       .getMany();
 
     if (parts.length === 0) {
@@ -533,6 +547,7 @@ export class PartsService {
       years: part.years,
       trtCode: part.trtCode,
       brand: part.brand,
+      sortOrder: part.sortOrder,
       categories: [...(part.categories || [])].sort((a, b) => a.id - b.id).map(category => ({
         id: category.id,
         translations: category.translations,

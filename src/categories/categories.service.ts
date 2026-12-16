@@ -117,7 +117,7 @@ export class CategoryService {
       parts: ((category.parts as unknown as number[]) || [])
         .map((partId) => partsById.get(partId))
         .filter((part): part is Part => Boolean(part))
-        .sort((a, b) => a.id - b.id),
+        .sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER) || a.id - b.id),
     }));
   }
 
@@ -130,7 +130,7 @@ export class CategoryService {
       id: category.id,
       translations: category.translations,
       images: category.images,
-      parts: [...(category.parts || [])].sort((a, b) => a.id - b.id),
+      parts: [...(category.parts || [])].sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER) || a.id - b.id),
     };
   }
 
@@ -195,7 +195,7 @@ export class CategoryService {
       id: updatedCategory.id,
       translations: updatedCategory.translations,
       images: updatedCategory.images,
-      parts: [...(updatedCategory.parts || [])].sort((a, b) => a.id - b.id),
+      parts: [...(updatedCategory.parts || [])].sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER) || a.id - b.id),
     };
   }
 
