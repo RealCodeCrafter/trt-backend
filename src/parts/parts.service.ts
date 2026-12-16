@@ -140,7 +140,7 @@ export class PartsService {
   async findAll() {
     const parts = await this.partsRepository.find({
       relations: ['categories'],
-      order: { sortOrder: { direction: 'ASC', nulls: 'LAST' }, id: 'ASC' },
+      order: { id: 'ASC' },
     });
 
     if (!parts.length) {
@@ -421,7 +421,7 @@ export class PartsService {
     const queryBuilder = this.partsRepository
       .createQueryBuilder('part')
       .leftJoinAndSelect('part.categories', 'category');
-    queryBuilder.orderBy('part.sortOrder', 'ASC', 'NULLS LAST').addOrderBy('part.id', 'ASC');
+    queryBuilder.orderBy('part.id', 'ASC');
 
     if (oem) {
       const normalizedOem = this.normalizeParam(oem);
@@ -528,8 +528,7 @@ export class PartsService {
         }),
       )
       .setParameter('term', term)
-      .orderBy('part.sortOrder', 'ASC', 'NULLS LAST')
-      .addOrderBy('part.id', 'ASC')
+      .orderBy('part.id', 'ASC')
       .getMany();
 
     if (parts.length === 0) {
